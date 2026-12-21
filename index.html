@@ -514,6 +514,61 @@
     .cal-sub { font-size: 12px; }
   }
 
+  /* ---------- calendar memo list ---------- */
+  .memo-card { margin-top: 12px; padding: 12px 10px 8px; min-width: 0; }
+  .memo-head {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    padding: 2px 8px 8px;
+  }
+  .memo-head-title {
+    display: flex; align-items: center; gap: 6px; min-width: 0;
+    font-size: 15px; font-weight: 700; letter-spacing: -.01em;
+  }
+  .memo-head-title .title-fl { width: 17px; height: 17px; flex: none; color: var(--key-soft); }
+  .memo-count { flex: none; font-size: 12.5px; font-weight: 600; color: var(--quiet); white-space: nowrap; }
+  .memo-list { display: grid; gap: 2px; min-width: 0; }
+  .memo-row {
+    display: flex; align-items: center; gap: 10px; width: 100%; min-width: 0;
+    min-height: 58px; padding: 8px 8px 8px 10px;
+    border-radius: var(--r-in); text-align: left; color: var(--text);
+    transition: transform 120ms ease-out, background 120ms ease-out;
+  }
+  .memo-row:active { transform: scale(.985); background: var(--fill); }
+  .memo-date {
+    flex: none; width: 40px; padding: 5px 0 4px; border-radius: 12px;
+    background: var(--fill); display: grid; justify-items: center; gap: 1px; line-height: 1.15;
+  }
+  .memo-date b { font-size: 18px; font-weight: 700; }
+  .memo-date span { font-size: 11px; font-weight: 600; color: var(--quiet); }
+  .memo-mid { flex: 1; min-width: 0; display: grid; gap: 3px; }
+  .memo-time {
+    font-size: 12px; font-weight: 600; color: var(--quiet); line-height: 1.3;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .memo-preview {
+    display: block; min-width: 0;
+    font-size: 14.5px; font-weight: 600; line-height: 1.35; color: var(--text);
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .memo-row > .glyph { width: 18px; height: 18px; color: var(--quiet); flex: none; }
+  .memo-detail-date { font-size: 15.5px; font-weight: 700; letter-spacing: -.01em; line-height: 1.35; }
+  .memo-detail-time { margin-top: 6px; font-size: 13px; font-weight: 600; color: var(--quiet); line-height: 1.4; }
+  .memo-detail-body {
+    margin-top: 12px; padding: 14px; border-radius: var(--r-in);
+    background: var(--fill); color: var(--text);
+    font-size: 15px; font-weight: 500; line-height: 1.6;
+    white-space: pre-wrap; overflow-wrap: anywhere; word-break: break-word;
+    max-height: 46vh; overflow-y: auto; -webkit-overflow-scrolling: touch;
+    user-select: text; -webkit-user-select: text;
+  }
+  .memo-detail-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 14px; }
+  @media (max-width: 360px) {
+    .memo-card { padding: 10px 6px 6px; }
+    .memo-row { gap: 8px; padding: 8px 6px 8px 8px; }
+    .memo-date { width: 36px; }
+    .memo-preview { font-size: 14px; }
+  }
+
   /* ---------- spend ---------- */
   .spend {
     width: 100%; max-width: 560px; margin: 0 auto; min-width: 0;
@@ -1273,6 +1328,13 @@
         <svg class="cal-peek" viewBox="0 0 120 70" aria-hidden="true"><use href="#mascot-peek"></use></svg>
       </div>
     </div>
+    <div class="card memo-card" id="calMemoCard" hidden>
+      <div class="memo-head">
+        <h2 class="memo-head-title"><svg class="title-fl" viewBox="0 0 24 24" aria-hidden="true"><use href="#fl-blossom"></use></svg>메모</h2>
+        <span class="memo-count" id="calMemoCount"></span>
+      </div>
+      <div class="memo-list" id="calMemoList" role="group" aria-label="이 달의 메모 목록"></div>
+    </div>
   </section>
 
   <section class="spend" id="viewSpend" aria-label="지출" hidden>
@@ -1503,6 +1565,25 @@
   </div>
 </div>
 
+<!-- memo detail sheet -->
+<div class="overlay" id="memoOverlay" hidden>
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="memoTitle">
+    <div class="sheet-head">
+      <h2 class="sheet-title" id="memoTitle">메모</h2>
+      <button class="icon-btn" id="btnMemoClose" type="button" aria-label="닫기">
+        <svg class="glyph" aria-hidden="true"><use href="#glyph-x"></use></svg>
+      </button>
+    </div>
+    <div class="memo-detail-date" id="memoDetailDate"></div>
+    <div class="memo-detail-time" id="memoDetailTime" hidden></div>
+    <div class="memo-detail-body" id="memoDetailBody"></div>
+    <div class="memo-detail-actions">
+      <button class="btn fill" id="btnMemoDone" type="button">닫기</button>
+      <button class="btn key" id="btnMemoEdit" type="button">기록 수정</button>
+    </div>
+  </div>
+</div>
+
 <!-- first-login setup sheet -->
 <div class="overlay" id="setupOverlay" hidden>
   <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="setupTitle">
@@ -1585,6 +1666,12 @@
   function monthLabel(ym) {
     var m = /^(\d{4})-(\d{2})$/.exec(ym || '');
     return m ? (+m[1]) + '년 ' + (+m[2]) + '월' : String(ym || '');
+  }
+  function fullDateLabel(dstr) {
+    var p = parseYMD(dstr);
+    if (!p) return String(dstr || '');
+    var d = new Date(p.y, p.m - 1, p.d);
+    return p.y + '년 ' + p.m + '월 ' + p.d + '일 ' + WK[d.getDay()] + '요일';
   }
   function fmtNum(n) { return Math.round(+n || 0).toLocaleString('ko-KR'); }
   function fmtWon(n) { return fmtNum(n) + '원'; }
@@ -2154,6 +2241,76 @@
       );
     }
     $('#calGrid').innerHTML = out.join('');
+    renderMemoList();
+  }
+
+  /* ---------- calendar memo list ---------- */
+  function memoItemsForMonth(ym) {
+    return recs.filter(function (r) {
+      return r.date.slice(0, 7) === ym && typeof r.memo === 'string' && r.memo.trim() !== '';
+    }).sort(function (a, b) {
+      return a.date.localeCompare(b.date) || a.start.localeCompare(b.start) || a.id.localeCompare(b.id);
+    });
+  }
+  function recTimeShort(r) {
+    if (!r) return '';
+    var st = parseHM(r.start) != null ? fmtTime(r.start) : '';
+    if (r.inProgress || !r.end) return st ? st + ' ~ 근무 중' : '';
+    var en = parseHM(r.end) != null ? fmtTime(r.end) : '';
+    if (!st && !en) return '';
+    if (!en) return st + ' ~';
+    return (st ? st + ' ~ ' : '~ ') + en;
+  }
+  function recTimeDetail(r, nowMs) {
+    var shortT = recTimeShort(r);
+    if (!shortT) return '';
+    var c = recCalc(r, nowMs);
+    return shortT + ' · ' + fmtMins(c.mins);
+  }
+  function renderMemoList() {
+    var card = $('#calMemoCard');
+    var listEl = $('#calMemoList');
+    if (!card || !listEl) return;
+    var items = memoItemsForMonth(calYm);
+    if (!items.length) {
+      card.hidden = true;
+      listEl.innerHTML = '';
+      return;
+    }
+    card.hidden = false;
+    $('#calMemoCount').textContent = items.length + '건';
+    listEl.innerHTML = items.map(function (r) {
+      var p = parseYMD(r.date);
+      var wd = p ? WK[new Date(p.y, p.m - 1, p.d).getDay()] : '';
+      var timeTxt = recTimeShort(r);
+      var preview = r.memo.trim();
+      var aria = fullDateLabel(r.date) + (timeTxt ? ', ' + timeTxt : '') + ', ' + preview.slice(0, 30) + ', 눌러서 메모 상세 보기';
+      return '<button type="button" class="memo-row" data-key="' + esc(r.key) + '" aria-label="' + esc(aria) + '">' +
+        '<span class="memo-date"><b>' + (p ? p.d : '') + '</b><span>' + esc(wd) + '</span></span>' +
+        '<span class="memo-mid">' +
+        (timeTxt ? '<span class="memo-time">' + esc(timeTxt) + '</span>' : '') +
+        '<span class="memo-preview">' + esc(preview) + '</span>' +
+        '</span>' +
+        '<svg class="glyph" aria-hidden="true"><use href="#glyph-chevron-right"></use></svg>' +
+        '</button>';
+    }).join('');
+  }
+  var memoRecKey = null;
+  function openMemoDetail(rec) {
+    if (!rec) return;
+    memoRecKey = rec.key;
+    $('#memoDetailDate').textContent = fullDateLabel(rec.date);
+    var timeTxt = recTimeDetail(rec, Date.now());
+    var timeEl = $('#memoDetailTime');
+    if (timeTxt) {
+      timeEl.textContent = timeTxt;
+      timeEl.hidden = false;
+    } else {
+      timeEl.textContent = '';
+      timeEl.hidden = true;
+    }
+    $('#memoDetailBody').textContent = rec.memo;
+    openOverlay('#memoOverlay');
   }
 
   /* ---------- spend ---------- */
@@ -2935,6 +3092,26 @@
   }
   $('#calPrev').addEventListener('click', function () { shiftMonth(-1); });
   $('#calNext').addEventListener('click', function () { shiftMonth(1); });
+
+  /* ---------- calendar memo detail ---------- */
+  $('#calMemoList').addEventListener('click', function (e) {
+    var row = e.target.closest ? e.target.closest('.memo-row[data-key]') : null;
+    if (!row) return;
+    recs = loadRecs();
+    var rec = recs.filter(function (r) { return r.key === row.dataset.key; })[0];
+    if (rec) openMemoDetail(rec);
+    else renderAll();
+  });
+  $('#btnMemoClose').addEventListener('click', function () { closeOverlay('#memoOverlay'); });
+  $('#btnMemoDone').addEventListener('click', function () { closeOverlay('#memoOverlay'); });
+  $('#btnMemoEdit').addEventListener('click', function () {
+    var key = memoRecKey;
+    closeOverlay('#memoOverlay');
+    recs = loadRecs();
+    var rec = recs.filter(function (r) { return r.key === key; })[0];
+    if (rec) openRecSheet(rec);
+    else renderAll();
+  });
 
   /* ---------- copy settlement ---------- */
   function buildSettlementText() {
