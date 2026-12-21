@@ -1531,8 +1531,13 @@
     var sp = parseYMD(p.start);
     return sp ? (sp.m + '.' + sp.d + '~') : String(p.start || '');
   }
+  /* 지출 탭에 표시하는 최소 정산기간 기준일: 이 날짜 이전에 끝난 정산기간은 숨긴다. */
+  var SPEND_MIN_START = '2026-12-21';
   /* Consecutive settlement periods sharing the start-day rule of the configured range.
-     Oldest first; the last entry is the configured (current) range. */
+     Oldest first; the configured range carries the current flag.
+     Periods ending before SPEND_MIN_START are dropped, and periods after the configured
+     range are extended through today or the latest record date so new settlement periods
+     appear on their own as time passes or later records accumulate. */
   function computeSpendPeriods() {
     var rs = parseYMD(rangeStart), re = parseYMD(rangeEnd);
     if (!rs || !re) return [];
@@ -1547,15 +1552,22 @@
       all.unshift({ start: ps, end: pe, current: false });
       boundary = ps;
     }
-    var oldest = '';
-    recs.forEach(function (r) { if (!oldest || r.date < oldest) oldest = r.date; });
-    var from = Math.max(0, all.length - 6);
-    if (oldest) {
-      while (from > 0 && all[from].start > oldest) from -= 1;
+    var horizon = ymd(new Date());
+    recs.forEach(function (r) { if (r && r.date && r.date > horizon) horizon = r.date; });
+    for (var f = 1; f < 60; f++) {
+      var nm = new Date(rs.y, rs.m - 1 + f, 1);
+      var ns = periodStartOfMonth(nm.getFullYear(), nm.getMonth() + 1, startDay);
+      if (!parseYMD(ns)) break;
+      if (ns > horizon) break;
+      if (ns <= rangeEnd) continue;
+      var nmNext = new Date(nm.getFullYear(), nm.getMonth() + 1, 1);
+      var ne = addDaysStr(periodStartOfMonth(nmNext.getFullYear(), nmNext.getMonth() + 1, startDay), -1);
+      if (!parseYMD(ne) || ne < ns) break;
+      all.push({ start: ns, end: ne, current: false });
     }
-    from = Math.max(from, all.length - 12);
+    all = all.filter(function (p) { return p.end >= SPEND_MIN_START; });
     var nowMs = Date.now();
-    return all.slice(from).map(function (p) {
+    return all.map(function (p) {
       var s = summarizeRange(p.start, p.end, recs, nowMs);
       return { start: p.start, end: p.end, current: p.current, days: s.days, mins: s.mins, pay: s.pay, count: s.count };
     });
@@ -1810,7 +1822,17 @@
     var chart = $('#spendChart');
     if (!chart) return;
     spendPeriods = computeSpendPeriods();
-    if (!spendPeriods.length) return;
+    if (!spendPeriods.length) {
+      spendSel = '';
+      $('#spendAvg').textContent = '';
+      $('#spendKicker').textContent = '';
+      $('#spendBig').textContent = '0';
+      $('#spendMeta').innerHTML = '';
+      chart.innerHTML = '';
+      chart.style.setProperty('--n', '1');
+      $('#spendList').innerHTML = '<div class="empty">표시할 정산기간이 없어요</div>';
+      return;
+    }
     var idx = -1;
     for (var i = 0; i < spendPeriods.length; i++) {
       if (spendPeriods[i].start === spendSel) { idx = i; break; }
