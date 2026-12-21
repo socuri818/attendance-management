@@ -255,9 +255,9 @@
   }
   .range-txt {
     display: inline-flex; align-items: center; justify-content: center;
-    height: 36px; padding: 0 13px; border-radius: 999px;
+    height: 38px; padding: 0 14px; border-radius: 999px;
     background: #FFFFFF; color: #B5314E;
-    font-size: 14.5px; font-weight: 700; font-variant-numeric: tabular-nums;
+    font-size: 15px; font-weight: 700; font-variant-numeric: tabular-nums;
     line-height: 1; white-space: nowrap; pointer-events: none;
     box-shadow: 0 2px 6px rgb(90 10 34 / .20);
     transition: box-shadow 120ms ease-out, transform 120ms ease-out;
@@ -265,9 +265,10 @@
   .range-chip:active .range-txt { transform: scale(.97); }
   .range-chip:focus-within .range-txt { box-shadow: 0 0 0 2px #FFE1E7, 0 0 0 4px #7A1830; }
   .range-inp {
-    position: absolute; inset: -4px 0; width: 100%; height: auto; margin: 0;
+    position: absolute; left: 0; top: 50%; transform: translateY(-50%);
+    display: block; width: 100%; min-width: 0; height: 44px; margin: 0;
     padding: 0; border: 0; border-radius: 18px;
-    background: transparent; color: transparent;
+    background: transparent; color: transparent; -webkit-text-fill-color: transparent;
     font-size: 16px; cursor: pointer;
     color-scheme: light dark;
     opacity: 0; appearance: none; -webkit-appearance: none;
@@ -285,7 +286,7 @@
   .stat-k { margin-top: 1px; font-size: 12.5px; color: #FFFFFF; }
   @media (max-width: 360px) {
     .summary { padding: 14px 14px; }
-    .range-txt { padding: 0 11px; }
+    .range-txt { padding: 0 11px; font-size: 14.5px; }
   }
 
   /* ---------- today ---------- */
@@ -419,7 +420,7 @@
   .cal-nav { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 0 2px; }
   .cal-title { display: flex; align-items: center; justify-content: center; gap: 6px; min-width: 0; }
   .cal-fl { width: 18px; height: 18px; flex: none; color: var(--key-soft); }
-  .cal-month { font-size: 16px; font-weight: 700; letter-spacing: -.01em; text-align: center; }
+  .cal-month { font-size: 16.5px; font-weight: 700; letter-spacing: -.01em; line-height: 1.25; text-align: center; }
   .cal-sum {
     margin: 10px 4px 0;
     display: flex; flex-wrap: wrap; align-items: baseline; justify-content: center; gap: 2px 6px;
@@ -427,16 +428,16 @@
   }
   .cal-sum b { font-weight: 700; color: var(--text); }
   .cal-week, .cal-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); }
-  .cal-week { margin-top: 12px; }
+  .cal-week { margin-top: 12px; column-gap: 2px; }
   .cal-week span {
     text-align: center; font-size: 12px; font-weight: 600; color: var(--quiet);
-    padding: 4px 0;
+    padding: 4px 0; line-height: 1.2;
   }
-  .cal-grid { row-gap: 2px; margin-top: 2px; }
+  .cal-grid { row-gap: 2px; column-gap: 2px; margin-top: 2px; }
   .cal-cell {
-    min-width: 0; min-height: 56px; padding: 6px 0 5px;
+    min-width: 0; min-height: 60px; padding: 6px 1px 5px;
     border-radius: var(--r-in); color: var(--text);
-    display: flex; flex-direction: column; align-items: center; justify-content: flex-start; gap: 3px;
+    display: flex; flex-direction: column; align-items: center; justify-content: flex-start; gap: 2px;
     transition: transform 120ms ease-out, background 120ms ease-out;
   }
   button.cal-cell:active { transform: scale(.95); }
@@ -448,9 +449,9 @@
   .cal-cell.sel.done { box-shadow: inset 0 0 0 1.5px var(--cal-done-ink); }
   .cal-cell.sel.prog { box-shadow: inset 0 0 0 1.5px var(--cal-prog-ink); }
   .cal-d {
-    width: 26px; height: 26px; border-radius: 999px; flex: none;
+    width: 28px; height: 28px; border-radius: 999px; flex: none;
     display: inline-flex; align-items: center; justify-content: center;
-    font-size: 14px; font-weight: 600; line-height: 1;
+    font-size: 15px; font-weight: 600; line-height: 1;
   }
   .cal-cell.cal-today .cal-d { background: var(--key); color: var(--on-key); font-weight: 700; }
   .cal-cell.done .cal-d, .cal-cell.prog .cal-d { font-weight: 700; color: var(--text); }
@@ -461,8 +462,8 @@
   }
   .cal-sub {
     display: inline-flex; align-items: center; justify-content: center; gap: 3px;
-    max-width: 100%; font-size: 10px; font-weight: 600; line-height: 1.2;
-    letter-spacing: -.01em; white-space: nowrap;
+    max-width: 100%; min-height: 1.2em; font-size: 10.5px; font-weight: 600; line-height: 1.2;
+    letter-spacing: -.02em; white-space: nowrap;
   }
   .cal-sub .dot { width: 5px; height: 5px; }
   .cal-sub.done { color: var(--cal-done-ink); font-weight: 700; }
@@ -495,17 +496,21 @@
   .cal-legend .lg.plan .dot { background: var(--faint); opacity: .55; }
   .cal-peek { width: 34px; height: 20px; flex: none; margin-top: -10px; }
   @media (max-width: 360px) {
+    .cal-card { padding: 14px 6px 16px; }
     .cal-banner { padding: 6px 10px 6px 2px; gap: 6px; }
     .cal-banner-char { width: 48px; height: 48px; }
     .cal-banner-sub, .spend-greet-sub { font-size: 11px; }
+    .cal-cell { min-height: 58px; padding: 6px 0 5px; }
+    .cal-d { width: 26px; height: 26px; font-size: 14px; }
+    .cal-sub { font-size: 10px; letter-spacing: -.03em; }
   }
   @media (min-width: 380px) {
     .cal-sub { font-size: 11px; }
   }
   @media (min-width: 760px) {
     .cal-card { padding: 16px 14px 18px; }
-    .cal-d { width: 30px; height: 30px; font-size: 15px; }
-    .cal-cell { min-height: 68px; }
+    .cal-d { width: 32px; height: 32px; font-size: 16px; }
+    .cal-cell { min-height: 72px; }
     .cal-sub { font-size: 12px; }
   }
 
@@ -671,9 +676,25 @@
   .inp::placeholder { color: var(--faint); font-weight: 500; }
   .inp:disabled { opacity: .45; }
   textarea.inp { padding: 12px 14px; line-height: 1.55; font-weight: 500; resize: none; }
-  input[type="date"].inp, input[type="time"].inp { text-align: left; }
+  input[type="date"], input[type="time"] { min-width: 0; max-width: 100%; }
+  input[type="date"].inp, input[type="time"].inp {
+    display: block; height: 48px; min-height: 48px; width: 100%;
+    padding: 0 14px; text-align: left; line-height: 48px;
+    font-size: 16px; font-weight: 600; font-variant-numeric: tabular-nums;
+    appearance: none; -webkit-appearance: none;
+  }
   input[type="date"].inp::-webkit-date-and-time-value,
-  input[type="time"].inp::-webkit-date-and-time-value { text-align: left; }
+  input[type="time"].inp::-webkit-date-and-time-value {
+    margin: 0; min-height: 1.2em; line-height: inherit; text-align: left;
+  }
+  input[type="date"].inp::-webkit-datetime-edit,
+  input[type="time"].inp::-webkit-datetime-edit {
+    margin: 0; padding: 0; line-height: inherit; text-align: left;
+  }
+  input[type="date"].inp::-webkit-calendar-picker-indicator,
+  input[type="time"].inp::-webkit-calendar-picker-indicator {
+    flex: none; margin: 0 0 0 6px; padding: 0;
+  }
   .inp-wrap { position: relative; display: block; }
   .inp-wrap .inp { padding-right: 38px; }
   .suffix {
@@ -694,25 +715,28 @@
   .hint { display: block; font-size: 12.5px; color: var(--quiet); margin-top: -6px; }
   .field .hint { margin-top: 6px; }
   .checkrow {
-    display: flex; align-items: center; gap: 10px; min-height: 44px;
-    position: relative; font-size: 14px; font-weight: 600; cursor: pointer;
+    display: flex; align-items: center; gap: 10px; min-height: 48px;
+    position: relative; font-size: 15px; font-weight: 600; cursor: pointer;
   }
   .checkrow input { position: absolute; opacity: 0; width: 1px; height: 1px; pointer-events: none; }
   .checkrow .box {
-    width: 22px; height: 22px; border-radius: 6px;
+    width: 24px; height: 24px; border-radius: 7px;
     border: 1.5px solid var(--quiet);
     display: inline-flex; align-items: center; justify-content: center; flex: none;
     transition: background 120ms ease-out, border-color 120ms ease-out;
   }
-  .checkrow .box .glyph { width: 16px; height: 16px; stroke-width: 2.4; color: var(--on-key); opacity: 0; }
+  .checkrow .box .glyph { width: 17px; height: 17px; stroke-width: 2.4; color: var(--on-key); opacity: 0; }
   .checkrow input:checked + .box { background: var(--key); border-color: var(--key); }
   .checkrow input:checked + .box .glyph { opacity: 1; }
   .checkrow input:focus-visible + .box { box-shadow: 0 0 0 2px var(--key); }
   .week { display: grid; gap: 4px; }
-  .week-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
-  .week-row .checkrow { flex: 1; min-width: 0; }
-  .week-name { width: 1.4em; }
-  .week-time { width: 136px; flex: none; min-height: 44px; padding: 0 10px; font-size: 15px; }
+  .week-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 48px; }
+  .week-row .checkrow { flex: 1; min-width: 0; min-height: 48px; }
+  .week-name { width: 1.4em; line-height: 1.2; text-align: left; }
+  input.week-time[type="time"] {
+    width: 152px; flex: none; height: 48px; min-height: 48px;
+    padding: 0 12px 0 14px; font-size: 16px;
+  }
   .calc {
     display: flex; align-items: center; justify-content: space-between; gap: 10px;
     min-height: 48px; padding: 10px 14px; border-radius: var(--r-in);
