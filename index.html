@@ -2474,7 +2474,7 @@
     return out;
   }
   /* 정산기간 [rangeStart ~ rangeEnd]의 날짜별 기록을 모아 평소와 다른 날만 추린다.
-     1) 미퇴근  2) 4시간 이상 근무  3) 휴일·공휴일 근무  4) 기본 출근시각과 다른 출근 */
+     1) 미퇴근  2) 5시간 초과 근무  3) 휴일·공휴일 근무  4) 기본 출근시각과 다른 출근 */
   function analyzeAlerts(nowMs) {
     var now = new Date(nowMs);
     var today = ymd(now);
@@ -2538,8 +2538,8 @@
         else parts.push(esc('아직 퇴근 전') + ' · ' + esc(st + ' 출근'));
       }
 
-      if (workMin >= 240) {
-        tagMap.long = { label: '4시간 이상', tone: 'amber' };
+      if (workMin > 300) {
+        tagMap.long = { label: '5시간 초과', tone: 'amber' };
         parts.push(esc(fmtMins(workMin) + ' 근무'));
       }
 
