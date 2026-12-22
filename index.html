@@ -389,6 +389,7 @@
   }
   .off-badge .dot { width: 7px; height: 7px; }
   .off-note { font-size: 13px; color: var(--quiet); }
+  .off-hidden { flex-basis: 100%; margin-top: 2px; line-height: 1.45; }
   .today-off-row {
     margin-top: 12px; padding-top: 8px; border-top: 1px solid var(--fill);
     display: flex; align-items: center; justify-content: flex-end;
@@ -840,6 +841,15 @@
   .dayoff-check { margin-top: -2px; }
   .dayoff-check .dayoff-sub { font-size: 12.5px; font-weight: 500; color: var(--quiet); }
   .dayoff-hint { display: block; margin-top: -10px; font-size: 12.5px; line-height: 1.4; color: var(--cal-off-ink); font-weight: 600; }
+  .rec-work-fields { display: grid; gap: 12px; }
+  .rec-off-notice {
+    display: grid; gap: 4px;
+    padding: 12px 14px; border-radius: var(--r-in);
+    background: var(--cal-off-bg); color: var(--cal-off-ink);
+    font-size: 13.5px; font-weight: 600; line-height: 1.45;
+  }
+  .rec-off-notice b { font-size: 14px; font-weight: 700; }
+  .rec-off-notice span { font-size: 12.5px; font-weight: 600; }
   .rec-holiday {
     display: flex; width: fit-content; max-width: 100%; align-items: center;
     margin: -6px 0 12px; padding: 6px 12px; border-radius: 999px;
@@ -1549,45 +1559,51 @@
         <span>쉬는날 <span class="dayoff-sub">· 이 날은 안 오시는 날</span></span>
       </label>
       <span class="dayoff-hint" id="rDayOffHint" hidden></span>
-      <div class="two">
-        <label class="field">
-          <span class="flabel">출근 시각</span>
-          <input class="inp" id="rStart" type="time">
-        </label>
-        <label class="field">
-          <span class="flabel">퇴근 시각</span>
-          <input class="inp" id="rEnd" type="time">
-        </label>
+      <div class="rec-off-notice" id="recOffNotice" hidden>
+        <b>쉬는날이라 근무 기록과 급여에 반영되지 않아요.</b>
+        <span id="recOffNoticeSub"></span>
       </div>
-      <label class="checkrow" for="rInprog">
-        <input type="checkbox" id="rInprog">
-        <span class="box" aria-hidden="true"><svg class="glyph"><use href="#glyph-check"></use></svg></span>
-        <span>아직 퇴근 전이에요 (근무 중)</span>
-      </label>
-      <div class="two">
-        <label class="field">
-          <span class="flabel">휴게시간</span>
-          <span class="inp-wrap">
-            <input class="inp" id="rBreak" type="text" inputmode="numeric" placeholder="0" autocomplete="off">
-            <span class="suffix">분</span>
-          </span>
+      <div class="rec-work-fields" id="recWorkFields">
+        <div class="two">
+          <label class="field">
+            <span class="flabel">출근 시각</span>
+            <input class="inp" id="rStart" type="time">
+          </label>
+          <label class="field">
+            <span class="flabel">퇴근 시각</span>
+            <input class="inp" id="rEnd" type="time">
+          </label>
+        </div>
+        <label class="checkrow" for="rInprog">
+          <input type="checkbox" id="rInprog">
+          <span class="box" aria-hidden="true"><svg class="glyph"><use href="#glyph-check"></use></svg></span>
+          <span>아직 퇴근 전이에요 (근무 중)</span>
         </label>
+        <div class="two">
+          <label class="field">
+            <span class="flabel">휴게시간</span>
+            <span class="inp-wrap">
+              <input class="inp" id="rBreak" type="text" inputmode="numeric" placeholder="0" autocomplete="off">
+              <span class="suffix">분</span>
+            </span>
+          </label>
+          <label class="field">
+            <span class="flabel">추가수당 · 차감</span>
+            <span class="inp-wrap">
+              <input class="inp" id="rExtra" type="text" inputmode="numeric" placeholder="0" autocomplete="off">
+              <span class="suffix">원</span>
+            </span>
+          </label>
+        </div>
+        <span class="hint">차감은 빼기(-)를 붙여 입력하세요. 예: -5000</span>
         <label class="field">
-          <span class="flabel">추가수당 · 차감</span>
-          <span class="inp-wrap">
-            <input class="inp" id="rExtra" type="text" inputmode="numeric" placeholder="0" autocomplete="off">
-            <span class="suffix">원</span>
-          </span>
+          <span class="flabel">메모</span>
+          <input class="inp" id="rMemo" type="text" placeholder="예: 보강, 교재비" maxlength="60" autocomplete="off">
         </label>
-      </div>
-      <span class="hint">차감은 빼기(-)를 붙여 입력하세요. 예: -5000</span>
-      <label class="field">
-        <span class="flabel">메모</span>
-        <input class="inp" id="rMemo" type="text" placeholder="예: 보강, 교재비" maxlength="60" autocomplete="off">
-      </label>
-      <div class="calc">
-        <span class="calc-k" id="calcLabel">근무 0분</span>
-        <b class="calc-v" id="calcPay">0원</b>
+        <div class="calc">
+          <span class="calc-k" id="calcLabel">근무 0분</span>
+          <b class="calc-v" id="calcPay">0원</b>
+        </div>
       </div>
       <p class="err" id="recErr" role="alert" hidden></p>
       <button class="btn key big" type="submit" id="recSubmit">저장</button>
@@ -1989,6 +2005,7 @@
     var res = { list: [], days: 0, mins: 0, pay: 0, extra: 0, count: 0, inprog: 0 };
     (list || []).forEach(function (r) {
       if (r.date.slice(0, 7) !== ym) return;
+      if (isDayOff(r.date)) return; /* 쉬는날 기록은 근무·급여 집계에서 제외 */
       var c = recCalc(r, nowMs);
       res.list.push(r);
       res.mins += c.mins;
@@ -2006,6 +2023,7 @@
     var res = { list: [], days: 0, mins: 0, pay: 0, extra: 0, count: 0, inprog: 0 };
     (list || []).forEach(function (r) {
       if (r.date < start || r.date > end) return;
+      if (isDayOff(r.date)) return; /* 쉬는날 기록은 근무·급여 집계에서 제외 */
       var c = recCalc(r, nowMs);
       res.list.push(r);
       res.mins += c.mins;
@@ -2061,7 +2079,7 @@
       boundary = ps;
     }
     var horizon = ymd(new Date());
-    recs.forEach(function (r) { if (r && r.date && r.date > horizon) horizon = r.date; });
+    recs.forEach(function (r) { if (r && r.date && !isDayOff(r.date) && r.date > horizon) horizon = r.date; });
     for (var f = 1; f < 60; f++) {
       var nm = new Date(rs.y, rs.m - 1 + f, 1);
       var ns = periodStartOfMonth(nm.getFullYear(), nm.getMonth() + 1, startDay);
@@ -2201,11 +2219,21 @@
     var endMode = false;
     var showPunch = true;
     var offToday = isDayOff(today);
-    var showOffState = offToday && !prog;
     var offBtn = $('#btnTodayOff');
     if (offBtn) offBtn.setAttribute('aria-checked', offToday ? 'true' : 'false');
 
-    if (prog) {
+    if (offToday) {
+      var hiddenN = todayRecs.length;
+      stateEl.innerHTML =
+        '<div class="off-state"><span class="off-badge"><i class="dot"></i>오늘 쉬는날</span>' +
+        '<span class="off-note">근무·급여에 반영되지 않아요</span></div>' +
+        '<div class="off-note off-hidden">' +
+        (hiddenN
+          ? '근무 기록 ' + hiddenN + '건은 숨겨져 급여에서 제외돼요. 쉬는날을 해제하면 다시 반영돼요.'
+          : '오늘은 근무 기록 없이 쉬어요') +
+        '</div>';
+      showPunch = false;
+    } else if (prog) {
       var ts = recStartTs(prog);
       if (ts == null) ts = nowMs;
       var f = fmtElapsedMs(nowMs - ts);
@@ -2217,23 +2245,6 @@
         '<span>' + fmtTime(prog.start) + ' 출근</span>' + extra +
         '<button type="button" class="edit-link" data-act="edit-start">변경</button></div>';
       endMode = true;
-    } else if (showOffState) {
-      var offDoneHtml = '';
-      if (done.length) {
-        var offRows = done.map(function (r) {
-          var oc = recCalc(r, nowMs);
-          return '<button type="button" class="done-row" data-act="edit-rec" data-key="' + esc(r.key) + '" aria-label="' +
-            esc(fmtTime(r.start) + ' ~ ' + fmtTime(r.end) + ' ' + fmtMins(oc.mins) + ' 기록 수정') + '">' +
-            '<span class="done-tm">' + fmtTime(r.start) + ' ~ ' + fmtTime(r.end) + '</span>' +
-            '<span class="done-min">· ' + fmtMins(oc.mins) + '</span>' +
-            '<svg class="glyph" aria-hidden="true"><use href="#glyph-pencil"></use></svg></button>';
-        }).join('');
-        offDoneHtml = '<div class="done-list">' + offRows + '</div>';
-      }
-      stateEl.innerHTML =
-        '<div class="off-state"><span class="off-badge"><i class="dot"></i>오늘 쉬는날</span>' +
-        '<span class="off-note">' + (done.length ? '근무 기록은 그대로 남아 있어요' : '오늘은 근무 기록 없이 쉬어요') + '</span></div>' + offDoneHtml;
-      showPunch = false;
     } else if (startNow) {
       stateEl.innerHTML =
         '<button type="button" class="start-row" data-act="edit-start" aria-label="오늘 출근시간 ' + esc(startNow.start) + ' 변경">' +
@@ -2266,8 +2277,8 @@
 
     var greetEl = $('#todayGreetText');
     if (greetEl) {
-      greetEl.textContent = prog ? '열심히 일하는 중!' :
-        (showOffState ? '오늘은 푹 쉬어요!' : (startNow ? '좋은 하루 보내세요!' : (done.length ? '오늘도 고생 많으셨어요!' : '오늘은 푹 쉬어요!')));
+      greetEl.textContent = offToday ? '오늘은 푹 쉬어요!' :
+        (prog ? '열심히 일하는 중!' : (startNow ? '좋은 하루 보내세요!' : (done.length ? '오늘도 고생 많으셨어요!' : '오늘은 푹 쉬어요!')));
     }
 
     punchBtn.hidden = !showPunch;
@@ -2281,7 +2292,7 @@
       hint.textContent = '';
     }
 
-    var stale = recs.filter(function (r) { return r.inProgress && r.date !== today; })
+    var stale = recs.filter(function (r) { return r.inProgress && r.date !== today && !isDayOff(r.date); })
       .sort(function (a, b) { return b.date.localeCompare(a.date) || b.start.localeCompare(a.start); })[0];
     var staleBtn = $('#btnStale');
     if (stale) {
@@ -2335,15 +2346,16 @@
       var desc = dateLabel(ds);
       if (hol) desc += ', ' + hol + ' 공휴일';
       if (off) desc += ', 쉬는날';
-      if (list.length) {
+      if (off) {
+        sub = '<span class="cal-sub off">쉼</span>';
+        if (list.length) desc += ', 근무 기록 숨김';
+      } else if (list.length) {
         var mins = 0, hasProg = false, hasDone = false;
         list.forEach(function (r) { mins += recCalc(r, nowMs).mins; if (r.inProgress) hasProg = true; else hasDone = true; });
         if (hasProg) cls += ' prog';
         else if (hasDone) cls += ' done';
         sub = '<span class="cal-sub ' + (hasProg ? 'prog' : 'done') + '"><i class="dot"></i>' + fmtHours(mins) + '</span>';
         desc += (hasProg ? ', 근무 중 ' + fmtMins(mins) : ', ' + fmtMins(mins) + ' 기록');
-      } else if (off) {
-        sub = '<span class="cal-sub off">쉼</span>';
       } else {
         var we = weekEntryFor(ds);
         if (we.on || todayOverride(ds)) {
@@ -2367,7 +2379,7 @@
   /* ---------- calendar memo list ---------- */
   function memoItemsForMonth(ym) {
     return recs.filter(function (r) {
-      return r.date.slice(0, 7) === ym && typeof r.memo === 'string' && r.memo.trim() !== '';
+      return r.date.slice(0, 7) === ym && !isDayOff(r.date) && typeof r.memo === 'string' && r.memo.trim() !== '';
     }).sort(function (a, b) {
       return a.date.localeCompare(b.date) || a.start.localeCompare(b.start) || a.id.localeCompare(b.id);
     });
@@ -2617,7 +2629,8 @@
     return out;
   }
   /* 정산기간 [rangeStart ~ rangeEnd]의 날짜별 기록을 모아 평소와 다른 날만 추린다.
-     1) 미퇴근  2) 5시간 초과 근무  3) 휴일·공휴일 근무  4) 기본 출근시각과 다른 출근 */
+     1) 미퇴근  2) 5시간 초과 근무  3) 휴일·공휴일 근무  4) 기본 출근시각과 다른 출근
+     쉬는날(att:off)은 기록이 있어도 어느 알림에도 넣지 않는다. */
   function analyzeAlerts(nowMs) {
     var now = new Date(nowMs);
     var today = ymd(now);
@@ -2625,6 +2638,7 @@
     var byDate = {};
     recs.forEach(function (r) {
       if (r.date < rangeStart || r.date > rangeEnd) return;
+      if (isDayOff(r.date)) return; /* 쉬는날 기록은 알림에서 제외 */
       (byDate[r.date] = byDate[r.date] || []).push(r);
     });
     overrideDatesInRange(rangeStart, rangeEnd).forEach(function (ds) {
@@ -2637,11 +2651,10 @@
       var list = byDate[ds].slice().sort(function (a, b) {
         return a.start.localeCompare(b.start) || a.id.localeCompare(b.id);
       });
-      if (isDayOff(ds) && !list.length) return; /* 쉬는날에 근무 기록이 없으면 알림 없음 */
+      if (isDayOff(ds)) return; /* 쉬는날은 기록이 있어도 어떤 알림도 만들지 않는다 */
       var wd = wdOfDate(ds);
       var week = weekEntryFor(ds);
       var holiday = holidayName(ds);
-      var off = isDayOff(ds);
       var override = todayOverride(ds);
       var isPast = ds < today;
       var earliestStart = list.length ? fmtTime(list[0].start) : (override || null);
@@ -2670,11 +2683,10 @@
       var tagMap = {};
       var parts = [];
 
-      if (list.length && (holiday || off || !week.on)) {
+      if (list.length && (holiday || !week.on)) {
         tagMap.holiday = { label: '휴일 근무', tone: 'amber' };
         var dur = workMin > 0 ? ' ' + fmtMins(workMin) : '';
         if (holiday) parts.push(esc(shortDate(ds) + ' (' + holiday + ')') + ' · ' + esc('휴일 근무' + dur));
-        else if (off) parts.push(esc(shortDate(ds) + ' (쉬는날)') + ' · ' + esc('휴일 근무' + dur));
         else parts.push(esc(WK[wd] + '요일 휴무일') + ' · ' + esc('휴일 근무' + dur));
       }
 
@@ -2690,7 +2702,7 @@
         parts.push(esc(fmtMins(workMin) + ' 근무'));
       }
 
-      if (week.on && !off) {
+      if (week.on) {
         var changedTo = null;
         if (override && override !== week.start) changedTo = override;
         else if (earliestStart && earliestStart !== week.start) changedTo = earliestStart;
@@ -2935,6 +2947,11 @@
     var f = readRecForm();
     var lab = $('#calcLabel');
     var val = $('#calcPay');
+    if (isDayOff(f.date)) {
+      lab.textContent = '쉬는날';
+      val.textContent = '0원';
+      return;
+    }
     if (!parseYMD(f.date) || parseHM(f.start) == null || (!f.inProgress && parseHM(f.end) == null)) {
       lab.textContent = f.inProgress ? '근무 중' : '시간을 입력하면 계산돼요';
       val.textContent = '0원';
@@ -2959,7 +2976,8 @@
     $('#rEnd').disabled = on;
     if (!on && !$('#rEnd').value) $('#rEnd').value = hm(new Date());
   }
-  /* 날짜 시트의 공휴일 배지 · 쉬는날 체크를 현재 날짜 입력값에 맞춘다 */
+  /* 날짜 시트의 공휴일 배지 · 쉬는날 체크를 현재 날짜 입력값에 맞춘다.
+     쉬는날이면 근무 기록 입력칸과 저장 버튼을 숨기고 안내 문구만 보여 준다. */
   function syncRecSheetMeta() {
     var ds = $('#rDate').value;
     var valid = !!parseYMD(ds);
@@ -2972,17 +2990,29 @@
     var cb = $('#rDayOff');
     var on = valid && isDayOff(ds);
     if (cb) cb.checked = on;
+    var work = $('#recWorkFields');
+    var notice = $('#recOffNotice');
+    var noticeSub = $('#recOffNoticeSub');
     var hint = $('#rDayOffHint');
-    if (hint) {
-      if (on) {
-        var n = loadRecs().filter(function (r) { return r.date === ds; }).length;
-        hint.textContent = n ? '근무 기록 ' + n + '건은 그대로 남아요. 근무한 날로도 함께 표시돼요.' : '달력에 쉬는날로 표시돼요.';
-        hint.hidden = false;
-      } else {
-        hint.textContent = '';
-        hint.hidden = true;
-      }
+    var submit = $('#recSubmit');
+    var delArea = $('#delArea');
+    var n = 0;
+    if (on) {
+      n = loadRecs().filter(function (r) { return r.date === ds; }).length;
+      $('#recErr').hidden = true;
     }
+    if (work) work.hidden = on;
+    if (submit) submit.hidden = on;
+    if (notice) notice.hidden = !on;
+    if (noticeSub) {
+      noticeSub.textContent = n
+        ? '기존 기록 ' + n + '건은 숨겨져 급여에서 제외돼요. 쉬는날을 해제하면 다시 반영돼요.'
+        : '';
+      noticeSub.hidden = !n;
+    }
+    if (delArea) delArea.hidden = on || isNewRec;
+    if (hint) { hint.textContent = ''; hint.hidden = true; }
+    updateCalc();
   }
   function openRecSheet(rec, preset) {
     if (rec) {
@@ -3041,7 +3071,7 @@
     renderAll();
     syncRecSheetMeta();
     var n = recs.filter(function (r) { return r.date === ds; }).length;
-    if (on) toast(n ? '쉬는날로 표시 · 기록은 그대로' : '쉬는날로 표시했어요');
+    if (on) toast(n ? '쉬는날로 표시 · 기록 ' + n + '건은 급여에서 제외돼요' : '쉬는날로 표시했어요');
     else toast('쉬는날 표시를 해제했어요');
   });
   $('#rInprog').addEventListener('change', function () {
@@ -3071,6 +3101,7 @@
       if (focusSel) { try { $(focusSel).focus(); } catch (err) {} }
     }
     if (!parseYMD(f.date)) { fail('날짜를 입력해 주세요.', '#rDate'); return; }
+    if (isDayOff(f.date)) { fail('쉬는날에는 근무 기록을 저장할 수 없어요. 쉬는날을 해제해 주세요.', '#rDayOff'); return; }
     if (parseHM(f.start) == null) { fail('출근 시각을 입력해 주세요.', '#rStart'); return; }
     if (!f.inProgress && parseHM(f.end) == null) {
       fail('퇴근 시각을 입력해 주세요. 아직 근무 중이면 ‘아직 퇴근 전이에요’를 체크해 주세요.', '#rEnd');
@@ -3115,6 +3146,7 @@
     var d = new Date();
     var nowMs = d.getTime();
     var today = ymd(d);
+    if (isDayOff(today)) { toast('오늘은 쉬는날이라 근무 기록을 남기지 않아요'); return; }
     recs = loadRecs();
     var todayRecs = recs.filter(function (r) { return r.date === today; });
     var prog = todayRecs.filter(function (r) { return r.inProgress; })[0];
@@ -3163,6 +3195,7 @@
   function openStartSheet() {
     var d = new Date();
     var today = ymd(d);
+    if (isDayOff(today)) { toast('오늘은 쉬는날이라 출근시간을 바꿀 수 없어요'); return; }
     recs = loadRecs();
     var prog = recs.filter(function (r) { return r.date === today && r.inProgress; })[0];
     var ov = todayOverride(today);
@@ -3187,6 +3220,7 @@
     var v = $('#stTime').value;
     if (parseHM(v) == null) { errEl.textContent = '출근 시각을 입력해 주세요.'; errEl.hidden = false; return; }
     var today = ymd(new Date());
+    if (isDayOff(today)) { errEl.textContent = '오늘은 쉬는날이라 출근시간을 저장할 수 없어요.'; errEl.hidden = false; return; }
     recs = loadRecs();
     var prog = recs.filter(function (r) { return r.date === today && r.inProgress; })[0];
     if (prog) {
@@ -3224,20 +3258,16 @@
     }
   });
 
-  /* 오늘을 쉬는날로 토글 */
+  /* 오늘을 쉬는날로 토글 (근무 중 기록이 있어도 켤 수 있고, 그 기록은 숨겨져 급여에서 빠진다) */
   $('#btnTodayOff').addEventListener('click', function () {
     var today = ymd(new Date());
     recs = loadRecs();
     var cur = isDayOff(today);
-    if (!cur && recs.some(function (r) { return r.date === today && r.inProgress; })) {
-      toast('근무 중엔 쉬는날을 켤 수 없어요');
-      return;
-    }
     if (!setDayOff(today, !cur)) { toast('저장하지 못했어요'); return; }
     renderAll();
     if (cur) { toast('쉬는날 표시를 해제했어요'); return; }
-    var hasRec = recs.some(function (r) { return r.date === today; });
-    toast(hasRec ? '쉬는날로 표시 · 기록은 그대로' : '오늘을 쉬는날로 표시했어요');
+    var cnt = recs.filter(function (r) { return r.date === today; }).length;
+    toast(cnt ? '쉬는날로 표시 · 기록 ' + cnt + '건은 급여에서 제외돼요' : '오늘을 쉬는날로 표시했어요');
   });
 
   $('#btnAdd').addEventListener('click', function () { openRecSheet(null); });
