@@ -45,6 +45,8 @@
     --a-red-ink: #B02A47;
     --a-amber-bg: rgb(245 166 35 / .18);
     --a-amber-ink: #7A4A00;
+    --cal-off-bg: rgb(124 108 207 / .14);
+    --cal-off-ink: #5B4BA8;
     --shadow: 0 8px 28px rgb(232 93 117 / .18);
     --card-shadow: 0 8px 24px rgb(232 93 117 / .09), 0 1px 3px rgb(232 93 117 / .05);
     --key-shadow: 0 6px 16px rgb(201 67 95 / .26);
@@ -87,6 +89,8 @@
       --a-red-ink: #FFB3BF;
       --a-amber-bg: rgb(245 190 107 / .22);
       --a-amber-ink: #F8CC80;
+      --cal-off-bg: rgb(167 155 250 / .18);
+      --cal-off-ink: #C6BBFF;
       --shadow: 0 8px 28px rgb(0 0 0 / .45);
       --card-shadow: 0 8px 24px rgb(0 0 0 / .30);
       --key-shadow: 0 6px 16px rgb(0 0 0 / .35);
@@ -376,6 +380,40 @@
     transition: transform 120ms ease-out;
   }
   .stale:active { transform: scale(.97); }
+  .off-state { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 8px; min-height: 48px; }
+  .off-badge {
+    display: inline-flex; align-items: center; gap: 5px;
+    height: 30px; padding: 0 12px; border-radius: 999px;
+    background: var(--cal-off-bg); color: var(--cal-off-ink);
+    font-size: 14px; font-weight: 700; letter-spacing: -.01em; white-space: nowrap;
+  }
+  .off-badge .dot { width: 7px; height: 7px; }
+  .off-note { font-size: 13px; color: var(--quiet); }
+  .today-off-row {
+    margin-top: 12px; padding-top: 8px; border-top: 1px solid var(--fill);
+    display: flex; align-items: center; justify-content: flex-end;
+  }
+  .off-toggle {
+    display: inline-flex; align-items: center; gap: 7px;
+    min-height: 44px; padding: 0 14px 0 11px; border-radius: 999px;
+    background: var(--fill); color: var(--quiet);
+    font-size: 13px; font-weight: 700; letter-spacing: -.01em; white-space: nowrap;
+    transition: transform 120ms ease-out, background 120ms ease-out, color 120ms ease-out;
+  }
+  .off-toggle:active { transform: scale(.96); }
+  .off-sw {
+    position: relative; width: 30px; height: 18px; border-radius: 999px; flex: none;
+    background: var(--faint); opacity: .5;
+    transition: background 140ms ease-out, opacity 140ms ease-out;
+  }
+  .off-sw::after {
+    content: ""; position: absolute; top: 2px; left: 2px; width: 14px; height: 14px;
+    border-radius: 50%; background: var(--card); box-shadow: 0 1px 2px rgb(0 0 0 / .2);
+    transition: transform 140ms ease-out;
+  }
+  .off-toggle[aria-checked="true"] { background: var(--cal-off-bg); color: var(--cal-off-ink); }
+  .off-toggle[aria-checked="true"] .off-sw { background: var(--cal-off-ink); opacity: 1; }
+  .off-toggle[aria-checked="true"] .off-sw::after { transform: translateX(12px); }
 
   /* ---------- records ---------- */
   .sec-head {
@@ -433,6 +471,7 @@
     text-align: center; font-size: 12px; font-weight: 600; color: var(--quiet);
     padding: 4px 0; line-height: 1.2;
   }
+  .cal-week span:first-child { color: var(--red); }
   .cal-grid { row-gap: 2px; column-gap: 2px; margin-top: 2px; }
   .cal-cell {
     min-width: 0; min-height: 60px; padding: 6px 1px 5px;
@@ -448,6 +487,8 @@
   .cal-cell.prog { background: var(--cal-prog-bg); }
   .cal-cell.sel.done { box-shadow: inset 0 0 0 1.5px var(--cal-done-ink); }
   .cal-cell.sel.prog { box-shadow: inset 0 0 0 1.5px var(--cal-prog-ink); }
+  .cal-cell.off { background: var(--cal-off-bg); }
+  .cal-cell.sel.off { box-shadow: inset 0 0 0 1.5px var(--cal-off-ink); }
   .cal-d {
     width: 28px; height: 28px; border-radius: 999px; flex: none;
     display: inline-flex; align-items: center; justify-content: center;
@@ -460,6 +501,8 @@
     background: var(--card); color: var(--text);
     box-shadow: inset 0 0 0 2px var(--key);
   }
+  .cal-cell.sun:not(.cal-today) .cal-d,
+  .cal-cell.holiday:not(.cal-today) .cal-d { color: var(--red); }
   .cal-sub {
     display: inline-flex; align-items: center; justify-content: center; gap: 3px;
     max-width: 100%; min-height: 1.2em; font-size: 10.5px; font-weight: 600; line-height: 1.2;
@@ -471,6 +514,12 @@
   .cal-sub.prog { color: var(--cal-prog-ink); font-weight: 700; }
   .cal-sub.prog .dot { color: currentColor; }
   .cal-sub.plan { font-weight: 500; color: var(--quiet); }
+  .cal-sub.off { color: var(--cal-off-ink); font-weight: 700; }
+  .cal-holiday {
+    max-width: 100%; margin-top: -2px;
+    font-size: 9.5px; font-weight: 700; line-height: 1.12; letter-spacing: -.03em;
+    color: var(--red); text-align: center; word-break: normal; overflow-wrap: anywhere;
+  }
   .cal-banner {
     margin: 12px 4px 0;
     display: flex; align-items: center; gap: 8px; min-width: 0;
@@ -494,6 +543,8 @@
   .cal-legend .lg.done .dot { background: var(--mint); }
   .cal-legend .lg.prog .dot { background: var(--sun); }
   .cal-legend .lg.plan .dot { background: var(--faint); opacity: .55; }
+  .cal-legend .lg.off .dot { background: var(--cal-off-ink); }
+  .cal-legend .lg.holiday .dot { background: var(--red); }
   .cal-peek { width: 34px; height: 20px; flex: none; margin-top: -10px; }
   @media (max-width: 360px) {
     .cal-card { padding: 14px 6px 16px; }
@@ -503,6 +554,7 @@
     .cal-cell { min-height: 58px; padding: 6px 0 5px; }
     .cal-d { width: 26px; height: 26px; font-size: 14px; }
     .cal-sub { font-size: 10px; letter-spacing: -.03em; }
+    .cal-holiday { font-size: 8.5px; letter-spacing: -.05em; }
   }
   @media (min-width: 380px) {
     .cal-sub { font-size: 11px; }
@@ -512,6 +564,7 @@
     .cal-d { width: 32px; height: 32px; font-size: 16px; }
     .cal-cell { min-height: 72px; }
     .cal-sub { font-size: 12px; }
+    .cal-holiday { font-size: 10.5px; }
   }
 
   /* ---------- calendar memo list ---------- */
@@ -784,6 +837,15 @@
   .checkrow input:checked + .box { background: var(--key); border-color: var(--key); }
   .checkrow input:checked + .box .glyph { opacity: 1; }
   .checkrow input:focus-visible + .box { box-shadow: 0 0 0 2px var(--key); }
+  .dayoff-check { margin-top: -2px; }
+  .dayoff-check .dayoff-sub { font-size: 12.5px; font-weight: 500; color: var(--quiet); }
+  .dayoff-hint { display: block; margin-top: -10px; font-size: 12.5px; line-height: 1.4; color: var(--cal-off-ink); font-weight: 600; }
+  .rec-holiday {
+    display: flex; width: fit-content; max-width: 100%; align-items: center;
+    margin: -6px 0 12px; padding: 6px 12px; border-radius: 999px;
+    background: var(--a-red-bg); color: var(--a-red-ink);
+    font-size: 12.5px; font-weight: 700; letter-spacing: -.01em; line-height: 1.35;
+  }
   .week { display: grid; gap: 4px; }
   .week-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 48px; }
   .week-row .checkrow { flex: 1; min-width: 0; min-height: 48px; }
@@ -1274,6 +1336,12 @@
       </button>
       <div class="ceil-hint" id="ceilHint" hidden></div>
       <button class="stale" id="btnStale" type="button" hidden></button>
+      <div class="today-off-row">
+        <button type="button" class="off-toggle" id="btnTodayOff" role="switch" aria-checked="false" aria-label="오늘 쉬는날">
+          <span class="off-sw" aria-hidden="true"></span>
+          <span>쉬는날</span>
+        </button>
+      </div>
     </section>
   </div>
 
@@ -1312,7 +1380,7 @@
         <svg class="cal-banner-char" viewBox="0 0 120 120" aria-hidden="true"><use href="#mascot-cal"></use></svg>
         <div class="cal-banner-txt">
           <div class="cal-banner-lead"><svg class="mini-fl" viewBox="0 0 24 24" aria-hidden="true"><use href="#fl-blossom"></use></svg><span>날짜를 누르면 바로 수정돼요</span></div>
-          <div class="cal-banner-sub">출근·퇴근 기록을 고쳐 써요</div>
+          <div class="cal-banner-sub">출근·퇴근 기록과 쉬는날을 정해요</div>
         </div>
       </div>
       <div class="cal-week" aria-hidden="true">
@@ -1324,6 +1392,8 @@
           <span class="lg done"><i class="dot" aria-hidden="true"></i>출근 완료</span>
           <span class="lg prog"><i class="dot" aria-hidden="true"></i>근무 중</span>
           <span class="lg plan"><i class="dot" aria-hidden="true"></i>예정</span>
+          <span class="lg off"><i class="dot" aria-hidden="true"></i>쉬는날</span>
+          <span class="lg holiday"><i class="dot" aria-hidden="true"></i>공휴일</span>
         </div>
         <svg class="cal-peek" viewBox="0 0 120 70" aria-hidden="true"><use href="#mascot-peek"></use></svg>
       </div>
@@ -1467,11 +1537,18 @@
         <svg class="glyph" aria-hidden="true"><use href="#glyph-x"></use></svg>
       </button>
     </div>
+    <div class="rec-holiday" id="recHolidayBadge" hidden></div>
     <form id="recForm" novalidate>
       <label class="field">
         <span class="flabel">날짜</span>
         <input class="inp" id="rDate" type="date">
       </label>
+      <label class="checkrow dayoff-check" for="rDayOff">
+        <input type="checkbox" id="rDayOff">
+        <span class="box" aria-hidden="true"><svg class="glyph"><use href="#glyph-check"></use></svg></span>
+        <span>쉬는날 <span class="dayoff-sub">· 이 날은 안 오시는 날</span></span>
+      </label>
+      <span class="dayoff-hint" id="rDayOffHint" hidden></span>
       <div class="two">
         <label class="field">
           <span class="flabel">출근 시각</span>
@@ -1720,6 +1797,17 @@
     try { LS.removeItem(k); } catch (e) { return false; }
     markLocalDirty(k);
     return true;
+  }
+
+  /* ---------- 쉬는날(선생님이 안 오시는 날): att:off:YYYY-MM-DD = "1" ---------- */
+  function isDayOff(dateStr) {
+    if (!parseYMD(dateStr)) return false;
+    var v = lsGet('att:off:' + dateStr);
+    return !!v && v !== '0' && v !== 'false';
+  }
+  function setDayOff(dateStr, on) {
+    if (!parseYMD(dateStr)) return false;
+    return on ? lsSet('att:off:' + dateStr, '1') : lsDel('att:off:' + dateStr);
   }
 
   /* ---------- settlement range ---------- */
@@ -2112,6 +2200,10 @@
     var hint = $('#ceilHint');
     var endMode = false;
     var showPunch = true;
+    var offToday = isDayOff(today);
+    var showOffState = offToday && !prog;
+    var offBtn = $('#btnTodayOff');
+    if (offBtn) offBtn.setAttribute('aria-checked', offToday ? 'true' : 'false');
 
     if (prog) {
       var ts = recStartTs(prog);
@@ -2125,6 +2217,23 @@
         '<span>' + fmtTime(prog.start) + ' 출근</span>' + extra +
         '<button type="button" class="edit-link" data-act="edit-start">변경</button></div>';
       endMode = true;
+    } else if (showOffState) {
+      var offDoneHtml = '';
+      if (done.length) {
+        var offRows = done.map(function (r) {
+          var oc = recCalc(r, nowMs);
+          return '<button type="button" class="done-row" data-act="edit-rec" data-key="' + esc(r.key) + '" aria-label="' +
+            esc(fmtTime(r.start) + ' ~ ' + fmtTime(r.end) + ' ' + fmtMins(oc.mins) + ' 기록 수정') + '">' +
+            '<span class="done-tm">' + fmtTime(r.start) + ' ~ ' + fmtTime(r.end) + '</span>' +
+            '<span class="done-min">· ' + fmtMins(oc.mins) + '</span>' +
+            '<svg class="glyph" aria-hidden="true"><use href="#glyph-pencil"></use></svg></button>';
+        }).join('');
+        offDoneHtml = '<div class="done-list">' + offRows + '</div>';
+      }
+      stateEl.innerHTML =
+        '<div class="off-state"><span class="off-badge"><i class="dot"></i>오늘 쉬는날</span>' +
+        '<span class="off-note">' + (done.length ? '근무 기록은 그대로 남아 있어요' : '오늘은 근무 기록 없이 쉬어요') + '</span></div>' + offDoneHtml;
+      showPunch = false;
     } else if (startNow) {
       stateEl.innerHTML =
         '<button type="button" class="start-row" data-act="edit-start" aria-label="오늘 출근시간 ' + esc(startNow.start) + ' 변경">' +
@@ -2158,7 +2267,7 @@
     var greetEl = $('#todayGreetText');
     if (greetEl) {
       greetEl.textContent = prog ? '열심히 일하는 중!' :
-        (startNow ? '좋은 하루 보내세요!' : (done.length ? '오늘도 고생 많으셨어요!' : '오늘은 푹 쉬어요!'));
+        (showOffState ? '오늘은 푹 쉬어요!' : (startNow ? '좋은 하루 보내세요!' : (done.length ? '오늘도 고생 많으셨어요!' : '오늘은 푹 쉬어요!')));
     }
 
     punchBtn.hidden = !showPunch;
@@ -2213,11 +2322,19 @@
     for (var d = 1; d <= daysInMonth; d++) {
       var ds = y + '-' + pad(mo) + '-' + pad(d);
       var list = byDate[ds] || [];
+      var wd = new Date(y, mo - 1, d).getDay();
+      var hol = holidayName(ds);
+      var off = isDayOff(ds);
       var cls = 'cal-cell';
+      if (wd === 0) cls += ' sun';
+      if (hol) cls += ' holiday';
+      if (off) cls += ' off';
       if (ds === todayStr) cls += ' cal-today';
       if (ds === selDate) cls += ' sel';
       var sub = '';
       var desc = dateLabel(ds);
+      if (hol) desc += ', ' + hol + ' 공휴일';
+      if (off) desc += ', 쉬는날';
       if (list.length) {
         var mins = 0, hasProg = false, hasDone = false;
         list.forEach(function (r) { mins += recCalc(r, nowMs).mins; if (r.inProgress) hasProg = true; else hasDone = true; });
@@ -2225,6 +2342,8 @@
         else if (hasDone) cls += ' done';
         sub = '<span class="cal-sub ' + (hasProg ? 'prog' : 'done') + '"><i class="dot"></i>' + fmtHours(mins) + '</span>';
         desc += (hasProg ? ', 근무 중 ' + fmtMins(mins) : ', ' + fmtMins(mins) + ' 기록');
+      } else if (off) {
+        sub = '<span class="cal-sub off">쉼</span>';
       } else {
         var we = weekEntryFor(ds);
         if (we.on || todayOverride(ds)) {
@@ -2235,9 +2354,10 @@
           desc += ', 휴무';
         }
       }
+      var holHtml = hol ? '<span class="cal-holiday">' + holidayCellHtml(ds) + '</span>' : '';
       out.push(
         '<button type="button" class="' + cls + '" data-date="' + ds + '" aria-label="' + esc(desc) + '">' +
-        '<span class="cal-d">' + d + '</span>' + sub + '</button>'
+        '<span class="cal-d">' + d + '</span>' + holHtml + sub + '</button>'
       );
     }
     $('#calGrid').innerHTML = out.join('');
@@ -2455,6 +2575,29 @@
     '2027-12-27': '성탄절 대체공휴일'
   };
   function holidayName(dateStr) { return HOLIDAYS[dateStr] || null; }
+  function holidayShort(dateStr) {
+    var n = holidayName(dateStr);
+    if (!n) return '';
+    return n.replace(' 대체공휴일', '').replace(' 연휴', '');
+  }
+  /* 달력 셀 안의 짧은 공휴일 이름(줄바꿈은 단어 경계에서) */
+  function holidayCellHtml(dateStr) {
+    var s = holidayShort(dateStr);
+    if (!s) return '';
+    if (s === '부처님오신날') return '부처님<br>오신날';
+    if (s === '지방선거일') return '지방선거';
+    return esc(s);
+  }
+  function holidayBadgeText(dateStr) {
+    var n = holidayName(dateStr);
+    if (!n) return '';
+    var base = holidayShort(dateStr);
+    var em = base === '성탄절' ? '🎄' : base === '설날' ? '🧧' : base === '추석' ? '🌕' :
+      base === '어린이날' ? '🎈' : base === '신정' ? '✨' : base === '부처님오신날' ? '🌸' :
+      base === '지방선거일' ? '🗳️' : '🇰🇷';
+    var kind = n.indexOf('대체공휴일') >= 0 ? '대체공휴일' : '공휴일';
+    return em + ' ' + base + ' · ' + kind;
+  }
   function wdOfDate(dateStr) {
     var p = parseYMD(dateStr);
     return p ? new Date(p.y, p.m - 1, p.d).getDay() : new Date().getDay();
@@ -2485,6 +2628,7 @@
       (byDate[r.date] = byDate[r.date] || []).push(r);
     });
     overrideDatesInRange(rangeStart, rangeEnd).forEach(function (ds) {
+      if (isDayOff(ds)) return; /* 쉬는날은 기본 출근시각만으로 알림을 만들지 않는다 */
       if (!byDate[ds]) byDate[ds] = [];
     });
 
@@ -2493,9 +2637,11 @@
       var list = byDate[ds].slice().sort(function (a, b) {
         return a.start.localeCompare(b.start) || a.id.localeCompare(b.id);
       });
+      if (isDayOff(ds) && !list.length) return; /* 쉬는날에 근무 기록이 없으면 알림 없음 */
       var wd = wdOfDate(ds);
       var week = weekEntryFor(ds);
       var holiday = holidayName(ds);
+      var off = isDayOff(ds);
       var override = todayOverride(ds);
       var isPast = ds < today;
       var earliestStart = list.length ? fmtTime(list[0].start) : (override || null);
@@ -2524,10 +2670,11 @@
       var tagMap = {};
       var parts = [];
 
-      if (list.length && (holiday || !week.on)) {
+      if (list.length && (holiday || off || !week.on)) {
         tagMap.holiday = { label: '휴일 근무', tone: 'amber' };
         var dur = workMin > 0 ? ' ' + fmtMins(workMin) : '';
         if (holiday) parts.push(esc(shortDate(ds) + ' (' + holiday + ')') + ' · ' + esc('휴일 근무' + dur));
+        else if (off) parts.push(esc(shortDate(ds) + ' (쉬는날)') + ' · ' + esc('휴일 근무' + dur));
         else parts.push(esc(WK[wd] + '요일 휴무일') + ' · ' + esc('휴일 근무' + dur));
       }
 
@@ -2543,7 +2690,7 @@
         parts.push(esc(fmtMins(workMin) + ' 근무'));
       }
 
-      if (week.on) {
+      if (week.on && !off) {
         var changedTo = null;
         if (override && override !== week.start) changedTo = override;
         else if (earliestStart && earliestStart !== week.start) changedTo = earliestStart;
@@ -2812,6 +2959,31 @@
     $('#rEnd').disabled = on;
     if (!on && !$('#rEnd').value) $('#rEnd').value = hm(new Date());
   }
+  /* 날짜 시트의 공휴일 배지 · 쉬는날 체크를 현재 날짜 입력값에 맞춘다 */
+  function syncRecSheetMeta() {
+    var ds = $('#rDate').value;
+    var valid = !!parseYMD(ds);
+    var badge = $('#recHolidayBadge');
+    if (badge) {
+      var txt = valid ? holidayBadgeText(ds) : '';
+      if (txt) { badge.textContent = txt; badge.hidden = false; }
+      else { badge.textContent = ''; badge.hidden = true; }
+    }
+    var cb = $('#rDayOff');
+    var on = valid && isDayOff(ds);
+    if (cb) cb.checked = on;
+    var hint = $('#rDayOffHint');
+    if (hint) {
+      if (on) {
+        var n = loadRecs().filter(function (r) { return r.date === ds; }).length;
+        hint.textContent = n ? '근무 기록 ' + n + '건은 그대로 남아요. 근무한 날로도 함께 표시돼요.' : '달력에 쉬는날로 표시돼요.';
+        hint.hidden = false;
+      } else {
+        hint.textContent = '';
+        hint.hidden = true;
+      }
+    }
+  }
   function openRecSheet(rec, preset) {
     if (rec) {
       isNewRec = false;
@@ -2848,12 +3020,29 @@
     $('#recErr').hidden = true;
     syncInprogUI();
     updateCalc();
+    syncRecSheetMeta();
     openOverlay('#recOverlay');
   }
   $('#btnRecClose').addEventListener('click', function () { closeOverlay('#recOverlay'); });
   ['#rDate', '#rStart', '#rEnd'].forEach(function (sel) {
     $(sel).addEventListener('input', function () { $('#recErr').hidden = true; updateCalc(); });
-    $(sel).addEventListener('change', function () { $('#recErr').hidden = true; updateCalc(); });
+    $(sel).addEventListener('change', function () {
+      $('#recErr').hidden = true;
+      updateCalc();
+      if (sel === '#rDate') syncRecSheetMeta();
+    });
+  });
+  $('#rDayOff').addEventListener('change', function () {
+    var ds = $('#rDate').value;
+    if (!parseYMD(ds)) { $('#rDayOff').checked = false; return; }
+    var on = $('#rDayOff').checked;
+    if (!setDayOff(ds, on)) { $('#rDayOff').checked = !on; toast('저장하지 못했어요'); return; }
+    recs = loadRecs();
+    renderAll();
+    syncRecSheetMeta();
+    var n = recs.filter(function (r) { return r.date === ds; }).length;
+    if (on) toast(n ? '쉬는날로 표시 · 기록은 그대로' : '쉬는날로 표시했어요');
+    else toast('쉬는날 표시를 해제했어요');
   });
   $('#rInprog').addEventListener('change', function () {
     $('#recErr').hidden = true;
@@ -3033,6 +3222,22 @@
       var rec = recs.filter(function (r) { return r.key === key; })[0];
       if (rec) openRecSheet(rec);
     }
+  });
+
+  /* 오늘을 쉬는날로 토글 */
+  $('#btnTodayOff').addEventListener('click', function () {
+    var today = ymd(new Date());
+    recs = loadRecs();
+    var cur = isDayOff(today);
+    if (!cur && recs.some(function (r) { return r.date === today && r.inProgress; })) {
+      toast('근무 중엔 쉬는날을 켤 수 없어요');
+      return;
+    }
+    if (!setDayOff(today, !cur)) { toast('저장하지 못했어요'); return; }
+    renderAll();
+    if (cur) { toast('쉬는날 표시를 해제했어요'); return; }
+    var hasRec = recs.some(function (r) { return r.date === today; });
+    toast(hasRec ? '쉬는날로 표시 · 기록은 그대로' : '오늘을 쉬는날로 표시했어요');
   });
 
   $('#btnAdd').addEventListener('click', function () { openRecSheet(null); });
@@ -3245,6 +3450,7 @@
     var c = loadCfg();
     var rg = loadRange();
     var overrides = {};
+    var offs = [];
     var recsOut = [];
     try {
       for (var i = 0; i < LS.length; i++) {
@@ -3256,6 +3462,9 @@
             var v = lsGet(k);
             if (parseHM(v) != null) overrides[ds] = fmtTime(v);
           }
+        } else if (k.indexOf('att:off:') === 0) {
+          var od = k.slice(8);
+          if (parseYMD(od) && isDayOff(od)) offs.push(od);
         } else if (k.indexOf('att:rec:') === 0) {
           var p = parseRecKey(k);
           if (!p || !parseYMD(p.date)) continue;
@@ -3280,6 +3489,7 @@
       cfg: { title: c.title, rate: c.rate, start: c.start, end: c.end, round: c.round, week: c.week },
       range: { start: rg.start, end: rg.end },
       overrides: overrides,
+      offs: offs,
       recs: recsOut
     };
   }
@@ -3344,6 +3554,12 @@
       Object.keys(ov).forEach(function (d) {
         if (parseYMD(d) && parseHM(ov[d]) != null) {
           try { LS.setItem('att:start:' + d, fmtTime(ov[d])); } catch (e) {}
+        }
+      });
+      var offList = Array.isArray(data.offs) ? data.offs : (data.offs && typeof data.offs === 'object' ? Object.keys(data.offs) : []);
+      offList.forEach(function (d) {
+        if (parseYMD(d)) {
+          try { LS.setItem('att:off:' + d, '1'); } catch (e) {}
         }
       });
       var list = Array.isArray(data.recs) ? data.recs : [];
